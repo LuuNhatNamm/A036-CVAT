@@ -1,0 +1,90 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A036 · SegFormer-B2 REAL</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f4f6f8;background:#0c1015;font:15px/1.5 "Segoe UI",sans-serif;--mint:#79e4c3;--edge:#2b333e;--dim:#a1afbe}main{max-width:1480px;margin:auto;padding:0 4% 28px}
+header,.line,nav,.modes,.row,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer,.line{justify-content:space-between}header{height:66px;border-bottom:1px solid var(--edge)}header b{letter-spacing:2px}header b:before{content:'◩';color:var(--mint);margin-right:10px;font-size:21px}
+small,.dim,footer{color:var(--dim);font-size:13px}a{color:var(--mint);text-decoration:none}h1{font-size:clamp(23px,2.5vw,36px);letter-spacing:-1px;margin:0}h1 span{color:var(--mint)}.intro{margin:20px 0}button,.btn{font:600 14px "Segoe UI";padding:10px 15px;border:1px solid var(--edge);border-radius:8px;background:#171d26;color:#dae2eb;cursor:pointer}button:hover,.btn:hover,button.active{border-color:var(--mint);color:var(--mint)}button:disabled{opacity:.4;cursor:default}.primary{background:var(--mint);color:#0c1918;border:0}.primary:hover{background:#aaf4df;color:#111}section{display:grid;grid-template-columns:minmax(0,1fr) 303px;gap:20px}
+#stage{background:#04070a;aspect-ratio:16/9;position:relative;border-radius:12px;overflow:hidden;display:grid;place-items:center;touch-action:pan-y;cursor:ew-resize}#frame{position:relative;max-width:100%;max-height:100%;overflow:hidden}#frame img{display:block;width:100%}#layer{position:absolute;inset:0}#bar{position:absolute;inset:0 auto 0 40%;width:2px;background:white;pointer-events:none}#bar:after{content:'‹ ›';background:#fff;color:#111;position:absolute;top:50%;transform:translate(-50%,-50%);width:36px;line-height:36px;text-align:center;border-radius:50%;font-weight:bold;font-size:19px}
+.tag{position:absolute;top:14px;background:#0a111ccd;border:1px solid #ffffff30;padding:5px 10px;border-radius:6px;font-size:12px;pointer-events:none}#status{position:absolute;background:#101720e8;padding:14px;border-radius:10px;text-align:center}nav{margin:14px 0;gap:8px}nav button{flex:1;padding:4px;position:relative;overflow:hidden}nav img{width:100%;height:86px;object-fit:cover;display:block;border-radius:5px}nav span{position:absolute;bottom:4px;left:4px;right:4px;text-align:left;background:linear-gradient(transparent,#000d);padding:18px 9px 6px;color:white;border-radius:5px}aside{background:#141a22;border:1px solid var(--edge);border-radius:12px;padding:18px;display:flex;flex-direction:column;min-height:0}.metrics{display:flex;justify-content:space-between;border-bottom:1px solid var(--edge);padding-bottom:14px;margin-bottom:14px}.metrics b{font-size:23px;display:block}.row{display:grid;grid-template-columns:1fr 65px 56px;gap:5px;padding:6px 0;font-variant-numeric:tabular-nums}.row span:not(:first-child){text-align:right}.dot{display:inline-block;width:12px;height:12px;border:1px solid #ffffff40;border-radius:3px;margin-right:8px}#rows{overflow:auto;flex:1;height:0;min-height:180px}.modes{margin-top:12px;gap:6px}.modes button{padding:7px 12px}.modes label{margin-left:auto;font-size:13px;color:var(--dim)}input{vertical-align:middle;accent-color:var(--mint);width:100px}footer{border-top:1px solid var(--edge);margin-top:18px;padding-top:14px}.save{margin-top:14px;padding-top:12px;border-top:1px solid var(--edge);font-size:14px}.off{pointer-events:none;opacity:.5}
+@media(max-width:940px){section{grid-template-columns:1fr}#rows{height:auto;flex:auto}header{height:auto;padding:12px 0}nav img{height:65px}nav span{font-size:11px;padding-left:3px}.modes label{margin-left:0}}
+</style>
+<main><header><b>A036 <span class="dim">/ VISION</span></b><div class="line"><small id="gpu"></small><a href="http://localhost:8080/tasks/126/jobs/252" target="_blank" rel="noopener">Mở CVAT ↗</a></div></header>
+<div class="line intro"><div><h1>SegFormer-B2 <span>REAL</span></h1><div class="dim">Phân đoạn cảnh đường phố · 19 lớp · Chu Thiên Phú</div></div>
+<div class="line"><button id="again">Chạy lại</button><button class="primary" id="choose">＋ Chọn ảnh của bạn</button><input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp"></div></div>
+<section><article>
+<div id="stage"><div id="frame"><img id="base" alt=""><img id="layer" alt=""><div id="bar"></div></div>
+<span class="tag" style="left:14px" id="left">Ảnh gốc</span><span class="tag" style="right:14px" id="right">B2 REAL</span><div id="status" role="status">Đang tải ảnh…</div></div>
+<div class="modes"><button class="active">So sánh</button><button>Chồng lớp</button><button>Mask</button><button>Nhãn gốc</button><label>Độ phủ <input type="range" min="0" max="100" value="65" id="alpha"></label></div>
+<nav></nav><div class="line dim"><span id="name"></span><span>Kéo trên ảnh để so sánh</span></div>
+</article><aside><div class="metrics"><div><small>Lớp dự đoán</small><b id="classes">—</b></div><div><small>Suy luận</small><b id="speed">—</b></div><div><small>mIoU ảnh</small><b id="score">—</b></div></div>
+<div class="row dim"><span>Lớp</span><span>Diện tích</span><span>IoU</span></div><div id="rows"></div>
+<small id="note"></small><div class="line save"><a id="color">↓ Mask màu</a><a id="ids">↓ Train ID</a></div></aside></section>
+<footer><span>PHUBNREAL · Bước 20.000 · BF16 · Cạnh ngắn 512 px</span><span>Ảnh được xử lý trên máy Phú, không ghi vào CVAT.</span></footer></main>
+<script>
+const $=s=>document.querySelector(s), modes=[...document.querySelectorAll('.modes button')];
+let info, current=0, result, mode=0, cut=38, busy=false, local;
+const pct=x=>x==null?'—':(x*100).toLocaleString('vi-VN',{maximumFractionDigits:1})+'%';
+function view(){
+ if(!result)return;
+ modes.forEach((b,i)=>b.classList.toggle('active',mode===i));
+ $('#layer').src=mode===3?result.gt:result.mask;
+ $('#layer').style.opacity=mode<2?$('#alpha').value/100:1;
+ $('#alpha').disabled=mode>=2;
+ $('#layer').style.clipPath=mode===0?'inset(0 0 0 '+cut+'%)':'none';
+ $('#bar').style.left=cut+'%';$('#bar').hidden=$('#left').hidden=mode!==0;
+ $('#right').textContent=['B2 REAL','Chồng lớp','Mask dự đoán','Nhãn gốc'][mode];
+}
+function fit(){
+ let img=$('#base'),stage=$('#stage');
+ if(img.naturalHeight)$('#frame').style.width=Math.min(stage.clientWidth,stage.clientHeight*img.naturalWidth/img.naturalHeight)+'px';
+}
+new ResizeObserver(fit).observe($('#stage'));
+function drag(e){
+ if(mode||!result)return;
+ let r=$('#frame').getBoundingClientRect();cut=Math.min(100,Math.max(0,(e.clientX-r.left)*100/r.width));
+ view();
+}
+$('#stage').onpointerdown=e=>{$('#stage').setPointerCapture(e.pointerId);drag(e)};
+$('#stage').onpointermove=e=>{if($('#stage').hasPointerCapture(e.pointerId))drag(e)};
+$('#stage').ondragstart=()=>false;
+modes.forEach((b,i)=>b.onclick=()=>{mode=i;view()});$('#alpha').oninput=view;
+function display(r,stem){
+ const n=r.counts.reduce((a,b)=>a+b),values=r.iou?.filter(x=>x!=null);
+ $('#classes').textContent=r.counts.filter(Boolean).length;
+ $('#speed').textContent=r.ms+' ms';
+ $('#score').textContent=values?.length?pct(values.reduce((a,b)=>a+b)/values.length):'—';
+ $('#rows').innerHTML=r.counts.map((x,i)=>i).filter(i=>r.counts[i]||r.iou?.[i]!=null).sort((a,b)=>r.counts[b]-r.counts[a]).map(i=>
+ '<div class="row"><span><i class="dot" style="background:rgb('+info.colors[i]+')"></i>'+info.labels[i]+'</span><span>'+pct(r.counts[i]/n)+'</span><span>'+pct(r.iou?.[i])+'</span></div>').join('');
+ $('#note').textContent=r.gt?'mIoU tính trên các lớp có trong dự đoán hoặc nhãn của ảnh này, bỏ qua vùng 255.':'Ảnh riêng chưa có nhãn đối chiếu nên không tính IoU.';
+ for(let key of ['color','ids']){let a=$('#'+key);a.href=key==='color'?r.mask:r.ids;a.download=stem+'_'+key+'.png'}
+ $('#layer').style.visibility='visible';$('#status').hidden=true;$('.save').classList.remove('off');view();
+}
+async function load(item){
+ if(busy)return;
+ busy=true;current=item;result=null;mode=0;cut=38;
+ if(local)URL.revokeObjectURL(local);
+ let sample=typeof item==='number',stem=sample?info.samples[item][1]:item.name.replace(/\.[^.]+$/,'');
+ $('nav').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',item===i));
+ document.querySelectorAll('button').forEach(b=>b.disabled=true);
+ $('#status').hidden=false;$('#status').textContent='Đang phân đoạn…';$('#layer').style.visibility='hidden';$('#bar').hidden=true;
+ $('#rows').replaceChildren();$('#name').textContent=$('#note').textContent='';$('.save').classList.add('off');
+ for(let s of ['#classes','#speed','#score'])$(s).textContent='—';
+ try{
+ if(!sample&&item.size>16777216)throw Error('Chọn ảnh nhỏ hơn 16 MB.');
+ $('#base').src=sample?'/sample/'+item:(local=URL.createObjectURL(item));
+ await $('#base').decode();fit();
+ $('#name').textContent=stem+' · '+$('#base').naturalWidth+' × '+$('#base').naturalHeight;
+ const response=await fetch(sample?'/predict/'+item:'/predict',{method:'POST',body:sample?null:item});
+ const r=await response.json();if(!response.ok)throw Error(r.error);
+ result=r;display(r,stem);
+ }catch(err){$('#status').textContent=err.message+' · Chọn lại ảnh để thử.'}
+ finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);modes.forEach((b,i)=>b.disabled=!result||(i===3&&!result.gt))}
+}
+$('#choose').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{if(e.target.files[0])load(e.target.files[0]);e.target.value=''};
+$('#again').onclick=()=>load(current);
+fetch('/info').then(r=>r.json()).then(data=>{
+ info=data;$('#gpu').textContent='●  '+info.gpu;
+ info.samples.forEach(([title],i)=>{let b=document.createElement('button');b.innerHTML='<img alt="" src="/sample/'+i+'"><span>'+title+'</span>';b.onclick=()=>load(i);$('nav').append(b)});
+ load(0);
+}).catch(()=>$('#status').textContent='Kiểm tra máy chủ demo.');
+</script></html>
