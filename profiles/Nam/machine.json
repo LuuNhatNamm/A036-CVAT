@@ -1,0 +1,10 @@
+{
+  "owner": "Lưu Nhật Nam",
+  "gpu": "RTX 3050 Laptop · 4 GB",
+  "title": "SegMAN-S · Run 5",
+  "run": "segman_s__colab_t4__NAM__qc1211_run5",
+  "arch": "segman",
+  "short": 512,
+  "step": 10368,
+  "sha256": "b602f01e4ae11354200c098c2a2939fc554a268519260e78fc8d66fb3dbdbe13"
+}

@@ -1,0 +1,10 @@
+{
+  "owner": "Chu Thiên Phú",
+  "gpu": "RTX 3060",
+  "title": "SegFormer-B2 · B2 REAL",
+  "run": "segformer_b2__gpu_12g__PHUBNREAL",
+  "arch": "segformer",
+  "short": 512,
+  "size": "b2",
+  "hf_id": "nvidia/segformer-b2-finetuned-cityscapes-1024-1024"
+}

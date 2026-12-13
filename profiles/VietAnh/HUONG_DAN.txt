@@ -1,0 +1,46 @@
+NGUYỄN VIỆT ANH · RTX 4050 6 GB · SEGFORMER-B0 V8 STAGE 1 BLV
+
+Máy này chạy B0. Đề xuất dùng bản V8 Stage 1 đã chọn theo mini-val. Dùng đúng best.pt của Stage 1, không lấy Stage 2 có hậu tố __adapt_blv_e5. Mặc định chạy một ảnh/lần với cạnh ngắn theo cấu hình checkpoint. Báo cáo V8 S1 dùng 720 px.
+Cài NetBird, tham gia mạng Phú đã mời và dùng tài khoản CVAT của riêng mình. Phú giữ server. Máy này không phải mở cổng mạng để phục vụ AI.
+
+CÀI MÔI TRƯỜNG AI TRÊN WINDOWS
+Cần Python 3.11 x64, driver NVIDIA tương thích và dung lượng trống cho môi trường PyTorch. Chạy PowerShell từ thư mục đã giải nén có run.py. Nếu có sẵn môi trường train tương thích, có thể dùng Python đó và cài thêm CVAT SDK.
+
+nvidia-smi
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu126
+.\.venv\Scripts\python.exe -m pip install "transformers==5.14.1" "cvat-sdk[masks]==2.83.0" "numpy>=2,<3" "pillow>=10.3"
+
+Gói dùng cấu hình kiến trúc đi kèm và nạp trọng số theo đúng tên tham số trong checkpoint của nhóm. Nếu cần thử SegFormer khi chưa có CUDA, thêm --cpu vào cuối lệnh test.
+
+CHẠY TRÊN MÁY VIETANH
+
+Lấy best.pt của đúng run sau và đặt ở cùng thư mục với run.py
+segformer_b0__kaggle_vanh_v8_blv_e26_b4_a2
+
+Định dạng gói cần khóa config.run_name, config.model và model từ mã M33. Chỉ nạp checkpoint đáng tin cậy của nhóm. Không đổi tên last.pt thành best.pt. Nếu định dạng từ nhánh riêng khác, đối chiếu script export của người train trước.
+
+1. Mở terminal trong thư mục có run.py. Kiểm tra môi trường và một ảnh thật do nhóm chọn. Thay anh_thu.jpg bằng đường dẫn của bạn.
+
+.\.venv\Scripts\python.exe run.py check
+.\.venv\Scripts\python.exe run.py test --image "anh_thu.jpg"
+
+Mở outputs/<thời điểm>/preview.png để kiểm tra và xem train_id.png ở độ phân giải gốc. Chế độ test không gửi dữ liệu lên máy khác.
+
+2. Phú cung cấp địa chỉ máy chủ và ID task trống của bạn. Thay IP ví dụ và số 123 bên dưới. Chỉ dùng IP riêng đã xác minh khi NetBird đang kết nối hoặc URL HTTPS có chứng chỉ hợp lệ. Dùng tên tổ chức dạng slug với --org nếu task nằm trong một Organization.
+
+.\.venv\Scripts\python.exe run.py task --server "http://100.64.0.10:8080" --task 123
+
+Kiểm tra địa chỉ trước khi nhập CVAT Personal Access Token của chính bạn tại lời nhắc ẩn. Token phải có quyền tạo nhãn. Không dùng token GitHub. Nếu task và model hiển thị đúng, gõ lại số ID để bắt đầu. Enter trống để hủy. Kết quả là mask ngữ nghĩa theo lớp. Không cho hai người cùng sửa một task trong thời gian chạy.
+
+Gặp lỗi
+• Không vào được CVAT → kiểm tra máy Phú, NetBird và URL bằng trình duyệt trước.
+• 401/403 → kiểm tra token CVAT, quyền task và tổ chức.
+• Task không trống → Phú tạo task thử riêng từ ảnh gốc. Công cụ không xóa nhãn.
+• Chênh phiên bản SDK → dùng SDK cùng phiên bản máy chủ. Mốc kiểm thử cục bộ là 2.83.0.
+• Không thấy CUDA → kiểm tra nvidia-smi và bản PyTorch của đúng môi trường Python.
+
+Tài liệu
+https://docs.cvat.ai/docs/api_sdk/access_tokens/
+https://docs.cvat.ai/docs/api_sdk/sdk/auto-annotation/
+https://pytorch.org/get-started/previous-versions/

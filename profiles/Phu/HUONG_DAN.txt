@@ -1,0 +1,80 @@
+CHU THIÊN PHÚ · RTX 3060 · CVAT CHUNG VÀ SEGFORMER-B2 REAL
+
+Máy Phú giữ project, ảnh, tài khoản, kết quả và bản sao lưu. Chỉ tắt khi cả nhóm không truy cập. Duy trì kết nối mạng và tránh chế độ Sleep trong thời gian nhóm làm việc. Nếu B2 dừng còn Docker vẫn chạy, nhóm vẫn gán nhãn và dùng B0 hoặc Run 5 được.
+
+PHẦN 1 · MÁY CHỦ CVAT
+
+Nếu đã có CVAT của nhóm, chỉ kiểm tra lại phiên bản, địa chỉ và quyền. Không khởi tạo một bộ Docker thứ hai trùng tên hoặc cổng. Phần bên dưới dùng cho máy Windows sạch, Docker Desktop Linux containers, Git và Docker Compose hỗ trợ !override từ 2.24.4.
+
+1. Tạo mạng NetBird riêng, mời các thành viên, lấy IPv4 NetBird của máy Phú. Chỉ cho các thành viên cần thiết kết nối máy Phú qua TCP 8080. Trên mạng riêng mới này, thay chính sách Default cho phép toàn mạng bằng quy tắc giới hạn trước khi mời thiết bị. Không mở cổng trên router hoặc dùng IP công cộng. Nếu Windows chặn, giới hạn quyền truy cập cổng vào địa chỉ riêng và các thiết bị nhóm.
+
+2. Mở PowerShell trong thư mục A036_Phu. Các lệnh sau nhắm đến CVAT Community v2.83.0 từ repo chính thức. Nếu đã có server phiên bản khác, dùng SDK khớp với server đó.
+
+docker compose version
+docker ps -a
+git clone --depth 1 --branch v2.83.0 https://github.com/cvat-ai/cvat.git cvat-team
+Copy-Item -LiteralPath .\compose.a036.yaml -Destination .\cvat-team\compose.a036.yaml
+Set-Location .\cvat-team
+$ip = (Read-Host "IPv4 NetBird cua may Phu").Trim()
+if (-not ([ipaddress]::TryParse($ip, [ref]$null)) -or $ip -notmatch '^100\.(6[4-9]|[7-9][0-9]|1[0-1][0-9]|12[0-7])\.\d+\.\d+$' -or -not (Get-NetIPAddress -IPAddress $ip -AddressFamily IPv4 -ErrorAction SilentlyContinue)) {throw "Kiem tra IP NetBird cua may nay"}
+"CVAT_HOST=$ip" | Set-Content -LiteralPath .env -Encoding ascii
+$env:CVAT_HOST = $ip
+docker compose -f docker-compose.yml -f compose.a036.yaml config --quiet
+docker compose -f docker-compose.yml -f compose.a036.yaml up -d
+docker compose -f docker-compose.yml -f compose.a036.yaml ps
+docker compose -f docker-compose.yml -f compose.a036.yaml exec cvat_server bash -ic 'python3 ~/manage.py createsuperuser'
+Write-Output "http://${ip}:8080"
+
+Nếu lệnh kiểm tra báo lỗi, dừng ở đó và kiểm tra trước khi tiếp tục. Compose chỉ công bố cổng 8080 trên IPv4 NetBird của Phú. Mỗi lần quản lý stack cần truyền đủ hai tệp -f như trên. Sau khi reboot, kiểm tra NetBird đã bật, Docker đã hoạt động và truy cập lại URL. Nếu địa chỉ riêng thay đổi, cập nhật .env và cấu hình lại stack. Không chạy down -v vì có thể mất dữ liệu.
+
+3. Đăng nhập thử từ máy khác qua NetBird. Chỉ chia sẻ URL nội bộ thật đã kiểm tra. Tạo tài khoản riêng cho từng người, tạo project với 19 mask bằng nội dung labels.json của gói (trình nhập nhãn Raw). Tạo ba task thử như PHAN_CONG.md và gửi ID tương ứng. Xác nhận server dùng đúng quyền và không cho người ngoài đăng ký tùy ý. Sao lưu project ra ổ khác.
+
+Tài liệu
+https://docs.netbird.io/manage/access-control/manage-network-access
+https://docs.cvat.ai/docs/administration/community/basics/installation/
+https://docs.docker.com/reference/compose-file/merge/
+
+PHẦN 2 · CHẠY B2 REAL
+Mở PowerShell mới tại A036_Phu, không chạy từ trong thư mục cvat-team. Lấy B2 REAL đúng run PHUBNREAL đã chọn trong báo cáo của Phú. Không dùng B1 hay bản có thêm hậu tố.
+
+CÀI MÔI TRƯỜNG AI TRÊN WINDOWS
+Cần Python 3.11 x64, driver NVIDIA tương thích và dung lượng trống cho môi trường PyTorch. Chạy PowerShell từ thư mục đã giải nén có run.py. Nếu có sẵn môi trường train tương thích, có thể dùng Python đó và cài thêm CVAT SDK.
+
+nvidia-smi
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu126
+.\.venv\Scripts\python.exe -m pip install "transformers==5.14.1" "cvat-sdk[masks]==2.83.0" "numpy>=2,<3" "pillow>=10.3"
+
+Gói dùng cấu hình kiến trúc đi kèm và nạp trọng số theo đúng tên tham số trong checkpoint của nhóm. Nếu cần thử SegFormer khi chưa có CUDA, thêm --cpu vào cuối lệnh test.
+
+CHẠY TRÊN MÁY PHU
+
+Lấy best.pt của đúng run sau và đặt ở cùng thư mục với run.py
+segformer_b2__gpu_12g__PHUBNREAL
+
+Định dạng gói cần khóa config.run_name, config.model và model từ mã M33. Chỉ nạp checkpoint đáng tin cậy của nhóm. Không đổi tên last.pt thành best.pt. Nếu định dạng từ nhánh riêng khác, đối chiếu script export của người train trước.
+
+1. Mở terminal trong thư mục có run.py. Kiểm tra môi trường và một ảnh thật do nhóm chọn. Thay anh_thu.jpg bằng đường dẫn của bạn.
+
+.\.venv\Scripts\python.exe run.py check
+.\.venv\Scripts\python.exe run.py test --image "anh_thu.jpg"
+
+Mở outputs/<thời điểm>/preview.png để kiểm tra và xem train_id.png ở độ phân giải gốc. Chế độ test không gửi dữ liệu lên máy khác.
+
+2. Phú cung cấp địa chỉ máy chủ và ID task trống của bạn. Thay IP ví dụ và số 123 bên dưới. Chỉ dùng IP riêng đã xác minh khi NetBird đang kết nối hoặc URL HTTPS có chứng chỉ hợp lệ. Dùng tên tổ chức dạng slug với --org nếu task nằm trong một Organization.
+
+.\.venv\Scripts\python.exe run.py task --server "http://100.64.0.10:8080" --task 123
+
+Kiểm tra địa chỉ trước khi nhập CVAT Personal Access Token của chính bạn tại lời nhắc ẩn. Token phải có quyền tạo nhãn. Không dùng token GitHub. Nếu task và model hiển thị đúng, gõ lại số ID để bắt đầu. Enter trống để hủy. Kết quả là mask ngữ nghĩa theo lớp. Không cho hai người cùng sửa một task trong thời gian chạy.
+
+Gặp lỗi
+• Không vào được CVAT → kiểm tra máy Phú, NetBird và URL bằng trình duyệt trước.
+• 401/403 → kiểm tra token CVAT, quyền task và tổ chức.
+• Task không trống → Phú tạo task thử riêng từ ảnh gốc. Công cụ không xóa nhãn.
+• Chênh phiên bản SDK → dùng SDK cùng phiên bản máy chủ. Mốc kiểm thử cục bộ là 2.83.0.
+• Không thấy CUDA → kiểm tra nvidia-smi và bản PyTorch của đúng môi trường Python.
+
+Tài liệu
+https://docs.cvat.ai/docs/api_sdk/access_tokens/
+https://docs.cvat.ai/docs/api_sdk/sdk/auto-annotation/
+https://pytorch.org/get-started/previous-versions/

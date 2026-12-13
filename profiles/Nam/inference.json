@@ -1,0 +1,31 @@
+{
+  "which": "run5",
+  "run_name": "segman_s__colab_t4__NAM__qc1211_run5",
+  "iter": 10368,
+  "ckpt": "best.pt",
+  "sha256": "b602f01e4ae11354200c098c2a2939fc554a268519260e78fc8d66fb3dbdbe13",
+  "view": "multi",
+  "profile": "plain",
+  "factors": {},
+  "views": [
+    [
+      512,
+      false
+    ],
+    [
+      512,
+      true
+    ],
+    [
+      640,
+      false
+    ],
+    [
+      640,
+      true
+    ]
+  ],
+  "precision": "fp16",
+  "aggregation": "mean logits then add ln(factors)",
+  "miou_minival": 0.6304199033310331
+}

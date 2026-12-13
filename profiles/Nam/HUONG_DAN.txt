@@ -1,0 +1,49 @@
+LƯU NHẬT NAM · RTX 3050 LAPTOP 4 GB · SEGMAN-S RUN 5
+
+Lấy đúng trọng số ở MyDrive/M33/checkpoints/segman_s__colab_t4__NAM__qc1211_run5/best.pt
+Bước 10.368 · SHA-256 b602f01e4ae11354200c098c2a2939fc554a268519260e78fc8d66fb3dbdbe13
+File Run3/best.pt trong ZIP kết quả là trọng số cũ. Gói đã có inference.json đúng của Run 5.
+Máy Phú giữ server. Dùng NetBird để kết nối tới CVAT của Phú. Máy Nam không cần mở cổng AI.
+
+CHUẨN BỊ TRÊN LINUX X64 HOẶC WSL2 UBUNTU CÓ NVIDIA GPU
+Bản Python mặc định trên laptop Nam trong lần kiểm tra là PyTorch CPU. Gói Linux dùng NATTEN và Selective Scan Oflex, cần GPU CUDA thật. Ưu tiên chạy trong thư mục Linux trên ổ còn trống, ví dụ ~/A036_Nam. Cần git, curl, tar, bzip2 và g++ tương thích. Chạy từ thư mục có run.py.
+
+nvidia-smi
+bash scripts/prepare_nam.sh
+
+Script dựa trên quy trình SegMAN của M33. Nó tải phụ thuộc, mã SegMAN đúng commit và biên dịch Oflex theo GPU thực tế. Môi trường riêng đặt trong ~/.local/share/a036/nam-env. Thư mục build nằm ở ~/.cache/a036/nam-build. Nếu nvidia-smi chưa nhận GPU trong WSL2, cần xử lý driver và WSL trước. SDK phải kết nối được CVAT từ trong WSL.
+
+Mặc định dùng FP16 và bốn lượt 512, 512 lật, 640, 640 lật. Chạy tuần tự, gộp logits sau khi đảo lật. Nếu thiếu VRAM, thêm --fast vào cuối lệnh test hoặc task để chạy ảnh gốc 512 px. Đây là cấu hình khác với điểm test 67,9214%.
+Tài liệu https://learn.microsoft.com/windows/ai/directml/gpu-cuda-in-wsl
+
+CHẠY TRÊN MÁY NAM
+
+Lấy best.pt của đúng run sau và đặt ở cùng thư mục với run.py
+segman_s__colab_t4__NAM__qc1211_run5
+
+Định dạng gói cần khóa config.run_name, config.model và model từ mã M33. Chỉ nạp checkpoint đáng tin cậy của nhóm. Không đổi tên last.pt thành best.pt. Nếu định dạng từ nhánh riêng khác, đối chiếu script export của người train trước.
+
+1. Mở terminal trong thư mục có run.py. Kiểm tra môi trường và một ảnh thật do nhóm chọn. Thay anh_thu.jpg bằng đường dẫn của bạn.
+
+"$HOME/.local/share/a036/nam-env/bin/python" run.py check
+"$HOME/.local/share/a036/nam-env/bin/python" run.py test --image "anh_thu.jpg"
+
+Mở outputs/<thời điểm>/preview.png để kiểm tra và xem train_id.png ở độ phân giải gốc. Chế độ test không gửi dữ liệu lên máy khác.
+
+2. Phú cung cấp địa chỉ máy chủ và ID task trống của bạn. Thay IP ví dụ và số 123 bên dưới. Chỉ dùng IP riêng đã xác minh khi NetBird đang kết nối hoặc URL HTTPS có chứng chỉ hợp lệ. Dùng tên tổ chức dạng slug với --org nếu task nằm trong một Organization.
+
+"$HOME/.local/share/a036/nam-env/bin/python" run.py task --server "http://100.64.0.10:8080" --task 123
+
+Kiểm tra địa chỉ trước khi nhập CVAT Personal Access Token của chính bạn tại lời nhắc ẩn. Token phải có quyền tạo nhãn. Không dùng token GitHub. Nếu task và model hiển thị đúng, gõ lại số ID để bắt đầu. Enter trống để hủy. Kết quả là mask ngữ nghĩa theo lớp. Không cho hai người cùng sửa một task trong thời gian chạy.
+
+Gặp lỗi
+• Không vào được CVAT → kiểm tra máy Phú, NetBird và URL bằng trình duyệt trước.
+• 401/403 → kiểm tra token CVAT, quyền task và tổ chức.
+• Task không trống → Phú tạo task thử riêng từ ảnh gốc. Công cụ không xóa nhãn.
+• Chênh phiên bản SDK → dùng SDK cùng phiên bản máy chủ. Mốc kiểm thử cục bộ là 2.83.0.
+• Không thấy CUDA → kiểm tra nvidia-smi và bản PyTorch của đúng môi trường Python.
+
+Tài liệu
+https://docs.cvat.ai/docs/api_sdk/access_tokens/
+https://docs.cvat.ai/docs/api_sdk/sdk/auto-annotation/
+https://pytorch.org/get-started/previous-versions/

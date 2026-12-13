@@ -1,0 +1,10 @@
+{
+  "owner": "Nguyễn Việt Anh",
+  "gpu": "RTX 4050 · 6 GB",
+  "title": "SegFormer-B0 · V8 Stage 1 BLV",
+  "run": "segformer_b0__kaggle_vanh_v8_blv_e26_b4_a2",
+  "arch": "segformer",
+  "short": 720,
+  "size": "b0",
+  "hf_id": "nvidia/segformer-b0-finetuned-cityscapes-1024-1024"
+}

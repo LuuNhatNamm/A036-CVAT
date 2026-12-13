@@ -1,0 +1,2 @@
+SegFormer configuration only. No weights.
+https://huggingface.co/nvidia/segformer-b2-finetuned-cityscapes-1024-1024/blob/main/config.json

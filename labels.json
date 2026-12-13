@@ -1,0 +1,116 @@
+[
+  {
+    "name": "road",
+    "type": "mask",
+    "color": "#804080",
+    "attributes": []
+  },
+  {
+    "name": "sidewalk",
+    "type": "mask",
+    "color": "#f423e8",
+    "attributes": []
+  },
+  {
+    "name": "building",
+    "type": "mask",
+    "color": "#464646",
+    "attributes": []
+  },
+  {
+    "name": "wall",
+    "type": "mask",
+    "color": "#66669c",
+    "attributes": []
+  },
+  {
+    "name": "fence",
+    "type": "mask",
+    "color": "#be9999",
+    "attributes": []
+  },
+  {
+    "name": "pole",
+    "type": "mask",
+    "color": "#999999",
+    "attributes": []
+  },
+  {
+    "name": "traffic light",
+    "type": "mask",
+    "color": "#faaa1e",
+    "attributes": []
+  },
+  {
+    "name": "traffic sign",
+    "type": "mask",
+    "color": "#dcdc00",
+    "attributes": []
+  },
+  {
+    "name": "vegetation",
+    "type": "mask",
+    "color": "#6b8e23",
+    "attributes": []
+  },
+  {
+    "name": "terrain",
+    "type": "mask",
+    "color": "#98fb98",
+    "attributes": []
+  },
+  {
+    "name": "sky",
+    "type": "mask",
+    "color": "#4682b4",
+    "attributes": []
+  },
+  {
+    "name": "person",
+    "type": "mask",
+    "color": "#dc143c",
+    "attributes": []
+  },
+  {
+    "name": "rider",
+    "type": "mask",
+    "color": "#ff0000",
+    "attributes": []
+  },
+  {
+    "name": "car",
+    "type": "mask",
+    "color": "#00008e",
+    "attributes": []
+  },
+  {
+    "name": "truck",
+    "type": "mask",
+    "color": "#000046",
+    "attributes": []
+  },
+  {
+    "name": "bus",
+    "type": "mask",
+    "color": "#003c64",
+    "attributes": []
+  },
+  {
+    "name": "train",
+    "type": "mask",
+    "color": "#005064",
+    "attributes": []
+  },
+  {
+    "name": "motorcycle",
+    "type": "mask",
+    "color": "#0000e6",
+    "attributes": []
+  },
+  {
+    "name": "bicycle",
+    "type": "mask",
+    "color": "#770b20",
+    "attributes": []
+  }
+]

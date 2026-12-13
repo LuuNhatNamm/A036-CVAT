@@ -1,0 +1,6 @@
+# CVAT Community v2.83.0, Docker Compose v2.24.4+
+services:
+  traefik:
+    ports: !override
+      - "${CVAT_HOST:?Set CVAT_HOST to the private NetBird IPv4 address of Phu}:8080:8080"
+
